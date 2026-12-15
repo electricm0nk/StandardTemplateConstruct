@@ -23,6 +23,8 @@ and never start a new construct from an older construct's own copy — always st
 A project's overlay skill supplies the real values. A project with no overlay writes them in the
 construct's own `decisions.md` and `workflow-instruction.md`.
 
+On GitHub, open a template in the Code view. The Preview view hides some `<...>` placeholders.
+
 "Release package" and "construct" mean the same thing: the folder, and the work run from it.
 
 ## Rule
