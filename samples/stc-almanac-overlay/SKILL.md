@@ -14,6 +14,9 @@ description: Almanac binding for the STC chassis. Load after `stc-construct-auth
   Read it beside skills/stc-construct-authoring/templates/overlay-skill-template.md. The section
   numbers match. The simulated construct in ../stc-01-two-book-ingest/ ran under this overlay.
 
+  Three lines are marked "from the retrospective of stc-01". They are part of the simulation, and
+  they are not rules of the real project. They show how a retrospective changes an overlay.
+
   Do not copy a rule from here into your own overlay by habit. The license audit, the reach gate,
   the precedence rules and the oracle exist because this project has those surfaces. A project
   without them writes "None" under the heading.
@@ -86,8 +89,9 @@ beside it.
 ## 4. Intake and card tracker
 
 - **Intake list:** tagged intake cards in the tracker. A construct whose intake began in
-  `intake.md` keeps it there, on `develop` until its package is built. One place per construct,
-  never both.
+  `intake.md` keeps it there, on `develop` until its package is built. A change to it reaches
+  `develop` through a merge request that holds documents only (section 3). One place per
+  construct, never both.
 - **Card tracker (optional)** *(operator ruling; under evaluation)*: YouTrack, at
   `https://youtrack.almanac.example`. One board per construct. Never share a board between
   constructs.
@@ -104,7 +108,13 @@ beside it.
 - **Tag for "a ruling is needed":** `needs-operator`. Put the question in a comment: three options
   at most, plus your pick. Continue with other cards.
 - **Sharing:** share every new tag with the operator's account (read and tag). The operator cannot
-  see a tag that is not shared.
+  see a tag that is not shared. *(from the retrospective of `stc-01`)* That sentence alone did
+  not hold: a question waited 21 hours behind a tag that was not shared. The launch check of
+  every construct now reads the sharing of `needs-operator`, and fails when the operator's
+  account is not in it.
+- **Pending card updates** *(from the retrospective of `stc-01`)*: when a receipt says "card
+  update pending", the lead puts that update into the prompt of the next cycle that it
+  dispatches. The closure scan lists every receipt that says it.
 - **Credentials:** secret-store entry `almanac/tracker`, field `token`, read at run time.
 - **While the tracker is under evaluation:** log every tracker step that works, fails or needs a
   workaround as a retro `note` with the tag `tracker`. The retrospective of every construct has a
@@ -195,6 +205,9 @@ beside it.
 
   `OK_LICENSE` means pass. A book with no records fails. The reserved-field list in the command
   is the default list. The list of record is `docs/governance/reserved-fields.md`.
+- **Per-kind compare** *(from the retrospective of `stc-01`)*: every cycle that emits records
+  compares each pile (one folder for each kind) with the oracle's pile at the pin. A sum check
+  alone passes when one record is in the wrong folder.
 - **Stub-exceptions list:** `docs/governance/stubs-registry.md`.
 
 ## 8. Definition-of-done rules specific to this project
@@ -252,7 +265,7 @@ pin (`ORACLE_SHA`, section 12), beside its command and its denominator.
   relative to the repo: `../stc-<##>-<description>/`. Before every merge:
 
   ```bash
-  grep -rnE 'docs/release/|staging/requirements/' docs/stc/stc-<##>-<description>/ \
+  grep -rnE 'docs/[r]elease/|staging/[r]equirements/' docs/stc/stc-<##>-<description>/ \
     || echo 'OK_NO_STALE_PATHS'
   ```
 
