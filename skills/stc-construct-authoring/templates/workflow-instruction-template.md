@@ -199,7 +199,7 @@ Whatever mechanism §2 names, every construct's dispatch follows the same five r
    may not be able to reach the tracker.
 
 **Worked skeleton — a scripted dispatch tool.** The example below is plain JavaScript for a
-harness tool that offers `phase()`, `pipeline()`, `parallel()` and `agent()` primitives (Claude
+harness tool that offers `phase()`, `parallel()` and `agent()` primitives (Claude
 Code's Workflow tool has this shape). With another mechanism, keep the five rules and translate
 the shape: a phase becomes a stage of your loop or pipeline, and `agent()` becomes one call of
 your agent runner. Adapt phase titles/counts to this construct's own §3 table — never copy another
@@ -216,11 +216,37 @@ export const meta = {
 }
 
 // 'standard-tier' below stands for a real model ID from §2.
+// criteriaForEpic1 and criteriaForEpic2 are [{id, prompt}, ...] from epic-breakdown.md.
+
+// The typed result of a cycle. Gate on `status`, never on the agent's prose.
+const CYCLE_RESULT = {
+  type: 'object',
+  required: ['status', 'commit', 'receipt', 'filesTouched'],
+  properties: {
+    status: { enum: ['complete', 'partial', 'blocked-escalated'] },
+    commit: { type: 'string' },
+    receipt: { type: 'string' },
+    filesTouched: { type: 'array', items: { type: 'string' } },
+  },
+}
+
+// Epic 1 is a chain (rule 3): a plain loop, so that each cycle waits for the one before it.
+// Do not build a chain with a fan-out helper such as `pipeline()`: it runs its items at the
+// same time, in one shared checkout.
 phase('Epic 1 — <name>')
-const epic1Results = await pipeline(
-  criteriaForEpic1,                          // [{id, prompt}, ...] from epic-breakdown.md
-  c => agent(cycleProcedurePrompt(c), { model: 'standard-tier', phase: 'Epic 1 — <name>' }),
-)
+const epic1Results = []
+for (const c of criteriaForEpic1) {
+  const result = await agent(cycleProcedurePrompt(c), {
+    model: 'standard-tier', phase: 'Epic 1 — <name>', schema: CYCLE_RESULT,
+  })
+  epic1Results.push(result)
+  if (!result || result.status !== 'complete') break   // partial or blocked: the chain stops
+}
+
+// Rule 2: Epic 2 fires only when every cycle of Epic 1 is `complete`.
+const epic1Done = epic1Results.length === criteriaForEpic1.length
+  && epic1Results.every(r => r && r.status === 'complete')
+if (!epic1Done) return { epic1Results }
 
 phase('Epic 2 — <name>')
 // parallel: yes per §3 — genuinely disjoint files, each agent gets its own worktree
@@ -230,8 +256,10 @@ const epic2Results = await parallel(
       model: 'standard-tier',
       phase: 'Epic 2 — <name>',
       isolation: 'worktree',
+      schema: CYCLE_RESULT,
     })),
 )
+return { epic1Results, epic2Results }
 ```
 
 Validate the returned result against a schema, and gate on its structured fields — never on a
@@ -375,7 +403,10 @@ performs steps 1–9 itself with its own tool calls.
    violation is self-healable inline; re-audit and continue.
 5. Write the cycle receipt to `artifacts/epic_<n>/<cycle-id>_cycle_receipt.md` (schema in §7).
 6. Commit the work, write that commit's SHA into the receipt, commit the receipt, then push via
-   §5's retry protocol.
+   §5's retry protocol. A rebase in §5 gives the work commit a new SHA. After the push, check
+   that the SHA in the receipt is on the construct branch:
+   `git merge-base --is-ancestor <sha> origin/<branch> && echo SHA_ON_BRANCH`. If it is not,
+   write the new SHA into the receipt, then commit and push that correction.
 7. Update the shared progress doc in place via §5's protocol: the cycle log, and this cycle's
    row in the status matrix.
 8. **If the construct uses a card tracker** (optional; see the chassis skill's "Card tracker"

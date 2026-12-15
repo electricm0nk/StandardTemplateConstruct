@@ -147,14 +147,24 @@ skills/
 │       └── retro-schema.json                 the event contract the CLI is built from
 └── stc-lifecycle-routing/          where work goes once a construct is closed
     └── SKILL.md
+samples/                            a simulated run, to read beside the templates
+├── README.md                       what is there, and where to start
+├── stc-almanac-overlay/            a filled overlay skill
+├── stc-01-two-book-ingest/         a complete construct, from intake to closure
+├── stc-02-five-book-ingest/        the next construct, still in intake
+└── retro/                          the event log and the retrospective of the run
 ```
 
 **Chassis and overlay.** The chassis skill names no project. Facts about *your* project — paths,
 branches, test commands, how agents are dispatched, a card tracker if you use one — go in a small
 **overlay**
 skill that you write from `overlay-skill-template.md`. A project with one construct and nothing
-unusual needs no overlay. [`samples/`](samples/) has a filled overlay and a complete simulated construct
-that ran under it.
+unusual needs no overlay.
+
+**Samples.** [`samples/`](samples/README.md) has a filled overlay and a complete simulated
+construct that ran under it: the intake list, the handover document, twelve cycle receipts and the
+retrospective. It is a simulation: the project in it does not exist. The samples are not installed
+with the skills.
 
 ## Install
 

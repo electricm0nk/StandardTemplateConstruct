@@ -60,8 +60,11 @@ Then write the files.
 A construct document that points at `/home/someone/...` is dead on every other machine.
 
 ```bash
-grep -rnE '/home/|/Users/|~/' <construct-root>/<construct-slug>/ || echo 'OK_NO_LOCAL_PATHS'
+grep -rnE '/[h]ome/|/[U]sers/|~[/]' <construct-root>/<construct-slug>/ || echo 'OK_NO_LOCAL_PATHS'
 ```
+
+The brackets change nothing in what the command finds. They stop it from matching its own line
+when a construct file quotes the command.
 
 For each hit, replace the path with a repo-relative one — `../<other-construct-slug>/` for a sibling
 construct. If the hit is in a decision entry or a forward-scope row, add one line that says the path
