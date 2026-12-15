@@ -1,0 +1,3 @@
+# Editor state — local to each machine
+.obsidian/
+__pycache__/
